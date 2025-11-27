@@ -1,0 +1,6 @@
+﻿streamlit==1.40.0
+pymupdf==1.24.9
+SQLAlchemy==2.0.34
+python-dotenv==1.0.1
+Pillow==10.4.0
+notion-client==2.2.1

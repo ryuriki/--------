@@ -1,0 +1,32 @@
+# Virtual environments
+.venv/
+venv/
+
+# Python cache and artifacts
+__pycache__/
+*.py[cod]
+*.log
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+
+# IDE/editor junk
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+
+# Env files
+.env
+.env.local
+
+# Runtime data outputs (keep gitkeep placeholder)
+data/*
+!data/.gitkeep
+
+# Streamlit ephemeral state
+.streamlit/
+
+# Notion or API credentials that might get added later
+secrets.json
