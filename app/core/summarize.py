@@ -29,13 +29,15 @@ SUMMARY_LABELS = {
 
 
 class SummaryLLMStub:
-    """Deterministic placeholder for a real LLM client."""
+    """決定論的に 7 枚のサマリーを生成するスタブ。"""
 
     def __init__(self, paper_title: str, sections_text: dict[str, str]) -> None:
         self.paper_title = paper_title
         self.sections_text = sections_text or {"Full Paper": "Content pending."}
 
     def generate(self, seed: int) -> Dict[str, str]:
+        """seed に応じて同じ文章を再現できるようにする。"""
+
         rnd = random.Random(seed)
         corpus = " ".join(self.sections_text.values()).split()
         if not corpus:
@@ -57,6 +59,8 @@ class SummaryLLMStub:
 
 
 def generate_and_store(session: Session, paper: Paper, sections_text: dict[str, str], seed: int) -> Dict[str, str]:
+    """スタブ LLM を呼び出し結果を summaries テーブルへ保存。"""
+
     generator = SummaryLLMStub(paper.title, sections_text)
     payload = generator.generate(seed)
     for section, content in payload.items():

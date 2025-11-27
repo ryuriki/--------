@@ -11,18 +11,24 @@ from app.core.utils import shorten_text
 
 @dataclass(slots=True)
 class FigureRecord:
+    """抽出した図版の情報を一時的に保持するための DTO。"""
+
     page: int
     image_path: Path
     caption: str
     bbox: tuple[float, float, float, float] | None
 
     def bbox_as_text(self) -> str | None:
+        """SQL 保存用に bbox を文字列へ変換。"""
+
         if not self.bbox:
             return None
         return ",".join(f"{value:.2f}" for value in self.bbox)
 
 
 def extract_figures(pdf_path: Path, output_dir: Path, paper_id: int) -> list[FigureRecord]:
+    """PyMuPDF のブロック情報を頼りに画像を PNG として切り出す。"""
+
     output_dir.mkdir(parents=True, exist_ok=True)
     records: list[FigureRecord] = []
     doc = fitz.open(pdf_path)
@@ -57,6 +63,8 @@ def extract_figures(pdf_path: Path, output_dir: Path, paper_id: int) -> list[Fig
 
 
 def _nearest_caption(blocks: Iterable[dict], target_block: dict) -> str:
+    """図の直下にあるテキストブロックをキャプションとして選ぶ。"""
+
     image_bottom = target_block.get("bbox", [0, 0, 0, 0])[3]
     candidates: list[tuple[float, str]] = []
     for block in blocks:

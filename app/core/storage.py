@@ -17,12 +17,16 @@ SessionLocal = sessionmaker(bind=engine, autoflush=False, expire_on_commit=False
 
 
 def init_db() -> None:
+    """テーブルが無ければ作成し、DB 準備完了をログに残す。"""
+
     Base.metadata.create_all(bind=engine)
     logger.info("Database ready at %s", settings.database_url)
 
 
 @contextmanager
 def session_scope() -> Generator[Session, None, None]:
+    """トランザクション境界つきのセッションを提供。"""
+
     session = SessionLocal()
     try:
         yield session
@@ -35,10 +39,14 @@ def session_scope() -> Generator[Session, None, None]:
 
 
 def get_paper_by_hash(session: Session, file_hash: str) -> Paper | None:
+    """ファイルハッシュから既存論文を検索。"""
+
     return session.query(Paper).filter(Paper.file_hash == file_hash).one_or_none()
 
 
 def list_papers(session: Session, search: str | None = None, limit: int = 25) -> Iterable[Paper]:
+    """タイトル部分一致でのフィルタ付き履歴取得。"""
+
     query = session.query(Paper)
     if search:
         like = f"%{search}%"

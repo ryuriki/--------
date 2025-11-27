@@ -1,3 +1,3 @@
-﻿"""Placeholder for future embedding/vector search work."""
+﻿"""ベクトル検索機能を拡張するときのプレースホルダー。"""
 
-# TODO: define interfaces for chunking and embedding paper sections when needed.
+# TODO: ここに埋め込み生成や検索用のインターフェースを追加する。

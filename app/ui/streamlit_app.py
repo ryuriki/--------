@@ -8,6 +8,7 @@ from typing import Dict, List, Optional
 
 import streamlit as st
 
+# ルートディレクトリを import パスに追加して app パッケージを解決
 ROOT_DIR = Path(__file__).resolve().parents[2]
 if str(ROOT_DIR) not in sys.path:
     sys.path.append(str(ROOT_DIR))
@@ -16,12 +17,14 @@ from app.config import settings
 from app.core import figures, genimage, notion_sync, pdf, segment, storage, summarize, utils
 from app.core.models import Comment, Figure, GeneratedImage, Paper
 
+# Streamlit 実行時に見やすいよう INFO ログを標準出力へ
 logging.basicConfig(level=logging.INFO, format="%(asctime)s | %(levelname)s | %(name)s | %(message)s")
 logger = logging.getLogger(__name__)
 
 storage.init_db()
 st.set_page_config(page_title="論文サマリーくん", layout="wide")
 
+# 画面間で選択状態を保持するためのセッションステート初期化
 if "selected_paper_id" not in st.session_state:
     st.session_state["selected_paper_id"] = None
 if "nav_page" not in st.session_state:
@@ -29,6 +32,7 @@ if "nav_page" not in st.session_state:
 
 
 def main() -> None:
+    """サイドバーのナビに応じてページコンポーネントを切り替える。"""
     nav = st.sidebar.radio(
         "Navigation",
         ("Home / Upload", "Paper Detail"),
@@ -42,6 +46,7 @@ def main() -> None:
 
 
 def render_home_page() -> None:
+    """アップロード + 履歴一覧のトップ画面。"""
     st.title("論文サマリーくん")
     uploaded = st.file_uploader("Upload research PDF", type=["pdf"])
     title_input = st.text_input("Title (optional)")
@@ -50,8 +55,10 @@ def render_home_page() -> None:
 
     if analyze_clicked and uploaded:
         try:
+            # PDF の保存とテキスト抽出
             with st.spinner("Ingesting PDF..."):
                 paper_id, created = ingest_pdf(uploaded, title_input or uploaded.name)
+            # セクションベースの決定論的サマリーを生成
             with st.spinner("Generating deterministic summary..."):
                 run_summary(paper_id, int(seed_value))
             st.session_state["selected_paper_id"] = paper_id
@@ -89,6 +96,7 @@ def render_detail_page() -> None:
         if not paper:
             st.warning("Paper not found.")
             return
+        # ORM オブジェクトから UI 向けに辞書へ整形
         summaries = {s.section: s.content for s in paper.summaries}
         figure_records = [
             {"id": fig.id, "page": fig.page, "image_path": fig.image_path, "caption": fig.caption or ""}
@@ -168,6 +176,7 @@ def render_detail_page() -> None:
 
 
 def ingest_pdf(uploaded_file, title: str) -> tuple[int, bool]:
+    """PDF を保存し、重複チェックと図版抽出までを一度に行う。"""
     file_bytes = uploaded_file.getvalue()
     file_hash = utils.compute_file_hash(file_bytes)
     pdf_path = settings.pdf_dir / f"{file_hash}.pdf"
@@ -201,6 +210,7 @@ def ingest_pdf(uploaded_file, title: str) -> tuple[int, bool]:
 
 
 def run_summary(paper_id: int, seed: int) -> Dict[str, str]:
+    """セクション JSON を読み、決定論的スタブ LLM で 7 枚カードを生成。"""
     sections = utils.load_json(settings.sections_path(paper_id), default={})
     with storage.session_scope() as session:
         paper = session.get(Paper, paper_id)
@@ -214,6 +224,7 @@ def run_summary(paper_id: int, seed: int) -> Dict[str, str]:
 
 
 def handle_notion_sync(paper_id: Optional[int] = None) -> None:
+    """選択中の論文を Notion と同期し、結果をトースト表示。"""
     target_id = paper_id or st.session_state.get("selected_paper_id")
     if not target_id:
         st.warning("No paper selected.")
@@ -224,6 +235,7 @@ def handle_notion_sync(paper_id: Optional[int] = None) -> None:
 
 
 def render_summary_tab(paper: dict, summaries: Dict[str, str]) -> None:
+    """7 セクションの内容を expander で一覧表示。"""
     seed = st.number_input("Seed", value=42, step=1, key="summary-seed")
     if st.button("Regenerate summary", key="regenerate-summary"):
         run_summary(paper["id"], int(seed))
@@ -239,6 +251,7 @@ def render_summary_tab(paper: dict, summaries: Dict[str, str]) -> None:
 
 
 def render_figures_tab(records: List[dict]) -> None:
+    """抽出済みの図版サムネイルとキャプションを並べる。"""
     if not records:
         st.info("No figures detected.")
         return
@@ -252,6 +265,7 @@ def render_figures_tab(records: List[dict]) -> None:
 
 
 def render_diagram_tab(paper: dict, diagram: Optional[dict]) -> None:
+    """生成済み図のプレビューと再生成フォーム。"""
     if diagram and Path(diagram["image_path"]).exists():
         st.image(diagram["image_path"], caption=f"{diagram['provider_image_id']} (seed {diagram['seed']})")
         st.caption(f"Prompt: {diagram['prompt']}")
@@ -279,6 +293,7 @@ def render_diagram_tab(paper: dict, diagram: Optional[dict]) -> None:
 
 
 def render_comments_tab(paper: dict, comments: List[dict]) -> None:
+    """コメント一覧 + 追加/削除フォーム。"""
     if not comments:
         st.info("No comments yet.")
     for comment in comments:
@@ -303,6 +318,7 @@ def render_comments_tab(paper: dict, comments: List[dict]) -> None:
 
 
 def render_pdf_preview(pdf_path: Path, pages: int) -> None:
+    """簡易的な PDF 埋め込みビューを表示。"""
     if not pdf_path.exists():
         st.warning("PDF not found on disk.")
         return

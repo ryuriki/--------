@@ -1,4 +1,6 @@
-﻿from __future__ import annotations
+﻿"""SQLite に保存される ORM モデル群。"""
+
+from __future__ import annotations
 
 import enum
 from datetime import datetime, timezone
@@ -19,6 +21,8 @@ Base = declarative_base()
 
 
 class SummarySection(str, enum.Enum):
+    """サマリーカードのスロット名を列挙。"""
+
     overview = "overview"
     novelty = "novelty"
     method = "method"
@@ -29,10 +33,14 @@ class SummarySection(str, enum.Enum):
 
 
 def utcnow() -> datetime:
+    """タイムゾーン付きの現在時刻を返却。"""
+
     return datetime.now(timezone.utc)
 
 
 class Paper(Base):
+    """論文そのものを表すルートテーブル。"""
+
     __tablename__ = "papers"
 
     id = Column(Integer, primary_key=True)
@@ -51,6 +59,8 @@ class Paper(Base):
 
 
 class Summary(Base):
+    """7 枚構成のサマリー内容を保持。"""
+
     __tablename__ = "summaries"
 
     id = Column(Integer, primary_key=True)
@@ -67,6 +77,8 @@ class Summary(Base):
 
 
 class Figure(Base):
+    """PDF から抽出した図版のメタデータ。"""
+
     __tablename__ = "figures"
 
     id = Column(Integer, primary_key=True)
@@ -80,6 +92,8 @@ class Figure(Base):
 
 
 class GeneratedImage(Base):
+    """モック画像生成の結果や seed を記録。"""
+
     __tablename__ = "gen_images"
 
     id = Column(Integer, primary_key=True)
@@ -97,6 +111,8 @@ class GeneratedImage(Base):
 
 
 class Comment(Base):
+    """ユーザーが入力するページ紐づきコメント。"""
+
     __tablename__ = "comments"
 
     id = Column(Integer, primary_key=True)
@@ -111,6 +127,8 @@ class Comment(Base):
 
 
 class NotionLink(Base):
+    """Notion 上のページ ID との対応表。"""
+
     __tablename__ = "notion_links"
 
     id = Column(Integer, primary_key=True)

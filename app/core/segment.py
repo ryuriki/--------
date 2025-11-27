@@ -8,6 +8,8 @@ HEADING_PATTERN = re.compile(r"^\s*(?:\d{1,2}\.\s+.+|[A-Z][A-Z0-9 \\-]{2,})\s*$"
 
 
 def segment_document(page_texts: Iterable[str]) -> dict[str, str]:
+    """簡易ヘッダ検出でテキストをセクションごとにまとめる。"""
+
     joined = "\n".join(page_texts)
     sections: OrderedDict[str, list[str]] = OrderedDict()
     current_heading = "Introduction"

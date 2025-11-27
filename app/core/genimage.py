@@ -9,6 +9,8 @@ from PIL import Image, ImageDraw, ImageFont
 
 
 def generate_single_page(prompt_en: str, seed: int, output_dir: Path) -> Tuple[str, Path]:
+    """モックの一枚絵を生成し、image_id と画像パスを返す。"""
+
     output_dir.mkdir(parents=True, exist_ok=True)
     digest = hashlib.sha1(f"{prompt_en}|{seed}".encode("utf-8")).hexdigest()[:12]
     provider_image_id = f"mock-{digest}"
